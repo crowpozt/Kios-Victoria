@@ -5,9 +5,8 @@ on:
   workflow_dispatch:
   push:
     paths:
-      paths:
-  - 'CashierVictoria.zip'
-  - '.github/workflows/Android.yml'
+      - "CashierVictoria.zip"
+      - ".github/workflows/Android.yml"
 
 jobs:
   build:
@@ -21,16 +20,16 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: "8.7"
 
       - name: Extract project
         run: |
-          mkdir project
+          mkdir -p project
           unzip -q CashierVictoria.zip -d project
 
       - name: Find Android project
@@ -44,6 +43,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Kios-Victoria-APK
+          name: Cashier-Victoria-APK
           path: project/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
