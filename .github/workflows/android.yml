@@ -5,8 +5,9 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - 'KiosVictoriaAndroid_Project(1).zip'
       - 'KiosVictoriaAndroid_Project.zip'
-      - '.github/workflows/android.yml'
+      - '.github/workflows/Android.yml'
 
 jobs:
   build:
@@ -30,7 +31,7 @@ jobs:
       - name: Extract project
         run: |
           mkdir project
-          unzip -q KiosVictoriaAndroid_Project.zip -d project
+          unzip -q 'KiosVictoriaAndroid_Project(1).zip' -d project
 
       - name: Find Android project
         run: |
