@@ -31,7 +31,7 @@ jobs:
       - name: Extract project
         run: |
           mkdir project
-          unzip -q 'KiosVictoriaAndroid_Project(1).zip' -d project
+          unzip -q CashierVictoria.zip -d project
 
       - name: Find Android project
         run: |
