@@ -1,5 +1,4 @@
-
-name: Build Cashier Victoria APK
+name: Build Cashier Victoria APK and Project ZIP
 
 "on":
   workflow_dispatch:
@@ -32,17 +31,38 @@ jobs:
           mkdir -p project
           unzip -q CashierVictoria.zip -d project
 
+      - name: Inspect project structure
+        run: |
+          echo "=== PROJECT FILES ==="
+          find project -type f -not -path '*/build/*' | sort
+          echo "=== GRADLE SETTINGS ==="
+          find project -name settings.gradle.kts -o -name settings.gradle
+
       - name: Find Android project
         run: |
-          PROJECT_DIR=$(dirname "$(find project -name settings.gradle.kts -print -quit)")
+          SETTINGS_FILE=$(find project -name settings.gradle.kts -o -name settings.gradle | head -n 1)
+          test -n "$SETTINGS_FILE" || (echo "Gradle settings file not found" && exit 1)
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build APK
         run: gradle -p "$PROJECT_DIR" assembleDebug
+
+      - name: Package complete Android source
+        run: |
+          cd "$PROJECT_DIR"
+          zip -qr "$GITHUB_WORKSPACE/CashierVictoria-Project-Complete.zip" . -x '**/build/**' '**/.gradle/**'
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Cashier-Victoria-APK
           path: project/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload complete project ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cashier-Victoria-Project-Complete
+          path: CashierVictoria-Project-Complete.zip
           if-no-files-found: error
