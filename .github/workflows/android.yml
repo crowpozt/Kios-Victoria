@@ -1,13 +1,13 @@
 
-name: Build Kios Victoria APK
+name: Build Cashier Victoria APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'KiosVictoriaAndroid_Project(1).zip'
-      - 'KiosVictoriaAndroid_Project.zip'
-      - '.github/workflows/Android.yml'
+      paths:
+  - 'CashierVictoria.zip'
+  - '.github/workflows/Android.yml'
 
 jobs:
   build:
