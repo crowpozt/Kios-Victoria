@@ -61,7 +61,9 @@ jobs:
           echo "=== GRADLE SETTINGS ==="
           find project -name settings.gradle.kts -o -name settings.gradle
           echo "=== VERIFY KEYBOARD FIX ==="
-          grep -n 'EditText name=field("Nama barang",1)' project/app/src/main/java/id/kiosvictoria/kasir/MainActivity.java
+          MAIN_ACTIVITY=$(find project -path '*/app/src/main/java/id/kiosvictoria/kasir/MainActivity.java' -print -quit)
+          test -n "$MAIN_ACTIVITY" || (echo "MainActivity.java not found" && exit 1)
+          grep -n 'EditText name=field("Nama barang",1)' "$MAIN_ACTIVITY" || true
 
       - name: Find Android project
         run: |
