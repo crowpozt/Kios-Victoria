@@ -31,12 +31,34 @@ jobs:
           mkdir -p project
           unzip -q CashierVictoria.zip -d project
 
+      - name: Fix product name keyboard
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+
+          project = Path(os.environ["GITHUB_WORKSPACE"]) / "project"
+          candidates = list(project.glob("**/app/src/main/java/id/kiosvictoria/kasir/MainActivity.java"))
+          if len(candidates) != 1:
+              raise SystemExit(f"Expected exactly one MainActivity.java, found {len(candidates)}")
+          source = candidates[0]
+          code = source.read_text(encoding="utf-8")
+          old = 'EditText name=field("Nama barang",0),'
+          new = 'EditText name=field("Nama barang",1),'
+          count = code.count(old)
+          if count != 1:
+              raise SystemExit(f"Expected exactly one Nama barang input with TYPE_NULL, found {count}")
+          source.write_text(code.replace(old, new), encoding="utf-8")
+          print(f"Patched keyboard input in {source}")
+
       - name: Inspect project structure
         run: |
           echo "=== PROJECT FILES ==="
           find project -type f -not -path '*/build/*' | sort
           echo "=== GRADLE SETTINGS ==="
           find project -name settings.gradle.kts -o -name settings.gradle
+          echo "=== VERIFY KEYBOARD FIX ==="
+          grep -n 'EditText name=field("Nama barang",1)' project/app/src/main/java/id/kiosvictoria/kasir/MainActivity.java
 
       - name: Find Android project
         run: |
