@@ -69,6 +69,9 @@ replace_once('EditText bulk=new EditText(this);bulk.setHint("Tempel atau ketik d
              'EditText bulk=new EditText(this);bulk.setTextSize(17*prefs.getFloat("text_scale",1.28f));bulk.setHint("Tempel atau ketik daftar produk di sini...")',
              "bulk entry scaling")
 
+replace_once("    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){\\n        super.onActivityResult(requestCode,resultCode,data);",
+             "    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){\\n        super.onActivityResult(requestCode,resultCode,data);\\n        if(requestCode==REQUEST_BACKUP_FILE||requestCode==REQUEST_RESTORE_FILE){handleBackupRestoreResult(requestCode,resultCode,data);return;}",
+             "route backup restore result");
 replace_once("    void msg(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}",
              """    static final int REQUEST_BACKUP_FILE = 7201;
     static final int REQUEST_RESTORE_FILE = 7202;
@@ -96,8 +99,7 @@ replace_once("    void msg(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).sh
         intent.addCategory(Intent.CATEGORY_OPENABLE); intent.setType("application/json");
         startActivityForResult(intent,REQUEST_RESTORE_FILE);
     }
-    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){
-        super.onActivityResult(requestCode,resultCode,data);
+    void handleBackupRestoreResult(int requestCode,int resultCode,Intent data){
         if(resultCode!=RESULT_OK||data==null||data.getData()==null)return;
         Uri uri=data.getData();
         if(requestCode==REQUEST_BACKUP_FILE){
