@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 project = Path("project")
 candidates = list(project.glob("**/app/src/main/java/id/kiosvictoria/kasir/MainActivity.java"))
@@ -164,8 +165,8 @@ replace_once("    void msg(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).sh
              "exit confirmation")
 
 source.write_text(code, encoding="utf-8")
-gradle_file = source.parents[5] / "build.gradle.kts"
+gradle_file = source.parents[6] / "build.gradle.kts"
 gradle = gradle_file.read_text(encoding="utf-8")
-gradle = gradle.replace("versionCode = 5", "versionCode = 7").replace('versionName = "1.3"', 'versionName = "1.5"')
+gradle = re.sub(r"versionCode = \\d+", "versionCode = 7", gradle).replace('versionName = "1.2"', 'versionName = "1.5"').replace('versionName = "1.3"', 'versionName = "1.5"')
 gradle_file.write_text(gradle, encoding="utf-8")
 print("Applied Cashier Victoria v1.5 successfully.")
