@@ -39,8 +39,14 @@ options_new = '''        body.addView(text("Pilihan font",16,true));
 replace_once(options_old, options_new, "font size settings")
 
 replace_once("Pengaturan printer Bluetooth, akun pengguna, barcode kamera, dan pencadangan akan ditambahkan pada tahap berikutnya setelah diuji pada HP.",
-             "Ukuran huruf dan pilihan font berlaku di seluruh aplikasi. Data dapat dicadangkan melalui menu Laporan.",
+             "Gunakan menu Options untuk mencadangkan dan memulihkan data Cashier Victoria.",
              "options help text")
+replace_once('''        body.addView(text("Ukuran huruf dan pilihan font berlaku di seluruh aplikasi. Data dapat dicadangkan melalui menu Laporan.",13,false));''',
+             '''        body.addView(text("CADANGAN & PEMULIHAN DATA",18,true));
+        body.addView(text("Simpan salinan produk, stok, riwayat penjualan, transaksi pulsa/tagihan, dan pengaturan. Simpan file cadangan di tempat aman.",14,false));
+        body.addView(button("BACKUP / CADANGKAN DATA",()->createBackupFile()));
+        body.addView(button("RESTORE / PULIHKAN DATA",()->openBackupFile()));''',
+             "backup restore menu")
 replace_once("qtyInput=new EditText(this); qtyInput.setInputType(2);",
              'qtyInput=new EditText(this); qtyInput.setTextSize(22*prefs.getFloat("text_scale",1.28f)); qtyInput.setMinHeight(dp(58)); qtyInput.setInputType(2);',
              "quantity input")
@@ -63,6 +69,86 @@ replace_once('EditText bulk=new EditText(this);bulk.setHint("Tempel atau ketik d
              "bulk entry scaling")
 
 replace_once("    void msg(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}",
+             """    static final int REQUEST_BACKUP_FILE = 7201;
+    static final int REQUEST_RESTORE_FILE = 7202;
+    JSONObject buildBackup() throws Exception {
+        JSONObject backup=new JSONObject();
+        backup.put("format","cashier-victoria-backup"); backup.put("version",1);
+        backup.put("created_at",new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.US).format(new Date()));
+        backup.put("products",new JSONArray(products.toString()));
+        backup.put("sales",new JSONArray(sales.toString()));
+        backup.put("service_sales",new JSONArray(serviceSales.toString()));
+        JSONObject settings=new JSONObject();
+        settings.put("dark_mode",prefs.getBoolean("dark_mode",false));
+        settings.put("font",prefs.getString("font","Poppins"));
+        settings.put("text_scale",prefs.getFloat("text_scale",1.28f));
+        backup.put("settings",settings); return backup;
+    }
+    void createBackupFile(){
+        Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE); intent.setType("application/json");
+        intent.putExtra(Intent.EXTRA_TITLE,"CashierVictoria_Backup_"+new SimpleDateFormat("yyyyMMdd_HHmm",Locale.US).format(new Date())+".json");
+        startActivityForResult(intent,REQUEST_BACKUP_FILE);
+    }
+    void openBackupFile(){
+        Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE); intent.setType("application/json");
+        startActivityForResult(intent,REQUEST_RESTORE_FILE);
+    }
+    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){
+        super.onActivityResult(requestCode,resultCode,data);
+        if(resultCode!=RESULT_OK||data==null||data.getData()==null)return;
+        Uri uri=data.getData();
+        if(requestCode==REQUEST_BACKUP_FILE){
+            try{
+                byte[] bytes=buildBackup().toString(2).getBytes("UTF-8");
+                java.io.OutputStream out=getContentResolver().openOutputStream(uri,"w");
+                if(out==null)throw new Exception("File tidak dapat dibuka");
+                out.write(bytes);out.flush();out.close();
+                msg("Backup berhasil disimpan. Simpan file ini dengan aman.");
+            }catch(Exception e){msg("Backup gagal: "+e.getMessage());}
+        }else if(requestCode==REQUEST_RESTORE_FILE){
+            try{
+                java.io.InputStream in=getContentResolver().openInputStream(uri);
+                if(in==null)throw new Exception("File tidak dapat dibuka");
+                java.io.ByteArrayOutputStream buffer=new java.io.ByteArrayOutputStream();
+                byte[] chunk=new byte[8192];int count;
+                while((count=in.read(chunk))!=-1)buffer.write(chunk,0,count);
+                in.close();
+                JSONObject backup=new JSONObject(new String(buffer.toByteArray(),"UTF-8"));
+                if(!"cashier-victoria-backup".equals(backup.optString("format")))throw new Exception("Format file bukan backup Cashier Victoria");
+                JSONArray restoredProducts=backup.getJSONArray("products");
+                JSONArray restoredSales=backup.getJSONArray("sales");
+                JSONArray restoredServices=backup.optJSONArray("service_sales");
+                if(restoredServices==null)restoredServices=new JSONArray();
+                for(int i=0;i<restoredProducts.length();i++){
+                    JSONObject item=restoredProducts.optJSONObject(i);
+                    if(item==null||item.optString("name").trim().isEmpty())throw new Exception("Data produk dalam backup tidak valid");
+                }
+                final JSONArray finalProducts=new JSONArray(restoredProducts.toString());
+                final JSONArray finalSales=new JSONArray(restoredSales.toString());
+                final JSONArray finalServices=new JSONArray(restoredServices.toString());
+                final JSONObject settings=backup.optJSONObject("settings");
+                new AlertDialog.Builder(this)
+                    .setTitle("Pulihkan data dari backup?")
+                    .setMessage("Data produk, stok, riwayat penjualan, dan transaksi saat ini akan diganti dengan isi file backup. Pastikan Anda sudah membuat backup terbaru sebelum melanjutkan.")
+                    .setNegativeButton("BATAL",(dialog,which)->dialog.dismiss())
+                    .setPositiveButton("YA, PULIHKAN",(dialog,which)->{
+                        products=finalProducts;sales=finalSales;serviceSales=finalServices;save();
+                        if(settings!=null){
+                            darkMode=settings.optBoolean("dark_mode",darkMode);
+                            prefs.edit().putBoolean("dark_mode",darkMode)
+                                .putString("font",settings.optString("font","Poppins"))
+                                .putFloat("text_scale",(float)settings.optDouble("text_scale",1.28)).apply();
+                        }
+                        msg("Data berhasil dipulihkan dari backup.");showPage("Beranda");
+                    }).show();
+            }catch(Exception e){msg("Restore gagal. File backup tidak valid: "+e.getMessage());}
+        }
+    }
+    void msg(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}""",
+             "backup restore handlers")
+replace_once("    void msg(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}",
              '''    @Override public void onBackPressed(){
         new AlertDialog.Builder(this)
             .setTitle("Keluar dari Cashier Victoria?")
@@ -77,6 +163,6 @@ replace_once("    void msg(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).sh
 source.write_text(code, encoding="utf-8")
 gradle_file = source.parents[6] / "build.gradle.kts"
 gradle = gradle_file.read_text(encoding="utf-8")
-gradle = gradle.replace("versionCode = 5", "versionCode = 6").replace('versionName = "1.3"', 'versionName = "1.4"')
+gradle = gradle.replace("versionCode = 5", "versionCode = 7").replace('versionName = "1.3"', 'versionName = "1.5"')
 gradle_file.write_text(gradle, encoding="utf-8")
-print("Applied Cashier Victoria v1.4 successfully.")
+print("Applied Cashier Victoria v1.5 successfully.")
