@@ -6,6 +6,7 @@ name: Build Cashier Victoria APK and Project ZIP
     paths:
       - "CashierVictoria.zip"
       - ".github/workflows/android.yml"
+      - ".github/scripts/apply_v14.py"
 
 jobs:
   build:
