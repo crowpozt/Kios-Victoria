@@ -41,11 +41,12 @@ replace_once(options_old, options_new, "font size settings")
 replace_once("Pengaturan printer Bluetooth, akun pengguna, barcode kamera, dan pencadangan akan ditambahkan pada tahap berikutnya setelah diuji pada HP.",
              "Gunakan menu Options untuk mencadangkan dan memulihkan data Cashier Victoria.",
              "options help text")
-replace_once('''        body.addView(text("Ukuran huruf dan pilihan font berlaku di seluruh aplikasi. Data dapat dicadangkan melalui menu Laporan.",13,false));''',
+replace_once('        body.addView(text("Laporan keuangan",18,true));',
              '''        body.addView(text("CADANGAN & PEMULIHAN DATA",18,true));
         body.addView(text("Simpan salinan produk, stok, riwayat penjualan, transaksi pulsa/tagihan, dan pengaturan. Simpan file cadangan di tempat aman.",14,false));
         body.addView(button("BACKUP / CADANGKAN DATA",()->createBackupFile()));
-        body.addView(button("RESTORE / PULIHKAN DATA",()->openBackupFile()));''',
+        body.addView(button("RESTORE / PULIHKAN DATA",()->openBackupFile()));
+        body.addView(text("Laporan keuangan",18,true));''',
              "backup restore menu")
 replace_once("qtyInput=new EditText(this); qtyInput.setInputType(2);",
              'qtyInput=new EditText(this); qtyInput.setTextSize(22*prefs.getFloat("text_scale",1.28f)); qtyInput.setMinHeight(dp(58)); qtyInput.setInputType(2);',
