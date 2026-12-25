@@ -164,7 +164,7 @@ replace_once("    void msg(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).sh
              "exit confirmation")
 
 source.write_text(code, encoding="utf-8")
-gradle_file = source.parents[6] / "build.gradle.kts"
+gradle_file = source.parents[5] / "build.gradle.kts"
 gradle = gradle_file.read_text(encoding="utf-8")
 gradle = gradle.replace("versionCode = 5", "versionCode = 7").replace('versionName = "1.3"', 'versionName = "1.5"')
 gradle_file.write_text(gradle, encoding="utf-8")
