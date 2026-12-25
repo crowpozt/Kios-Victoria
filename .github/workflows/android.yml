@@ -1,4 +1,4 @@
-name: Build Cashier Victoria APK and Project ZIP
+name: Build Cashier Victoria v1.5 APK and Project ZIP
 
 "on":
   workflow_dispatch:
