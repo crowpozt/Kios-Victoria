@@ -91,11 +91,11 @@ jobs:
                   Spinner fonts=new Spinner(this); String[] choices={"Roboto","Poppins","Nunito","Montserrat","Lato"}; fonts.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,choices)); String saved=prefs.getString("font","Roboto"); for(int i=0;i<choices.length;i++)if(choices[i].equals(saved))fonts.setSelection(i); body.addView(fonts);
                   body.addView(button("SIMPAN PENGATURAN",()->{darkMode=theme.getSelectedItemPosition()==1;prefs.edit().putBoolean("dark_mode",darkMode).putString("font",fonts.getSelectedItem().toString()).apply();msg("Pengaturan disimpan");showPage("Options");}));'''
           options_new = '''        body.addView(text("Pilihan font",16,true));
-                  Spinner fonts=new Spinner(this); String[] choices={"Roboto","Poppins","Nunito","Montserrat","Lato"}; fonts.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,choices)); String saved=prefs.getString("font","Poppins"); for(int i=0;i<choices.length;i++)if(choices[i].equals(saved))fonts.setSelection(i); body.addView(fonts);
-                  body.addView(text("Ukuran huruf seluruh aplikasi",16,true));
-                  Spinner sizes=new Spinner(this); String[] sizeChoices={"Kecil","Normal","Besar"}; sizes.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,sizeChoices));
-                  float currentScale=prefs.getFloat("text_scale",1.28f); sizes.setSelection(currentScale<1.05f?0:currentScale<1.25f?1:2); body.addView(sizes);
-                  body.addView(button("SIMPAN PENGATURAN",()->{darkMode=theme.getSelectedItemPosition()==1;float[] scales={1.0f,1.12f,1.28f};prefs.edit().putBoolean("dark_mode",darkMode).putString("font",fonts.getSelectedItem().toString()).putFloat("text_scale",scales[sizes.getSelectedItemPosition()]).apply();msg("Pengaturan disimpan");showPage("Options");}));'''
+        Spinner fonts=new Spinner(this); String[] choices={"Roboto","Poppins","Nunito","Montserrat","Lato"}; fonts.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,choices)); String saved=prefs.getString("font","Poppins"); for(int i=0;i<choices.length;i++)if(choices[i].equals(saved))fonts.setSelection(i); body.addView(fonts);
+        body.addView(text("Ukuran huruf seluruh aplikasi",16,true));
+        Spinner sizes=new Spinner(this); String[] sizeChoices={"Kecil","Normal","Besar"}; sizes.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,sizeChoices));
+        float currentScale=prefs.getFloat("text_scale",1.28f); sizes.setSelection(currentScale<1.05f?0:currentScale<1.25f?1:2); body.addView(sizes);
+        body.addView(button("SIMPAN PENGATURAN",()->{darkMode=theme.getSelectedItemPosition()==1;float[] scales={1.0f,1.12f,1.28f};prefs.edit().putBoolean("dark_mode",darkMode).putString("font",fonts.getSelectedItem().toString()).putFloat("text_scale",scales[sizes.getSelectedItemPosition()]).apply();msg("Pengaturan disimpan");showPage("Options");}));'''
           replace_once(options_old, options_new, "font size settings")
 
           replace_once('Pengaturan printer Bluetooth, akun pengguna, barcode kamera, dan pencadangan akan ditambahkan pada tahap berikutnya setelah diuji pada HP.',
